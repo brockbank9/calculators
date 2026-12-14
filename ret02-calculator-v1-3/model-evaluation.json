@@ -1,7 +1,9 @@
 {
   "purpose": "Compare candidate models without changing production",
   "baselineModel": "gpt-5-mini",
-  "candidateModel": "Set after verifying API availability and pricing",
+  "candidateModel": "gpt-6.1-terra",
+  "candidateReasoningEffort": "low",
+  "candidateStatus": "Selected; API availability and evaluation not verified",
   "evaluationCriteria": [
     "correct intent and field extraction",
     "correct Y/N and M/S values",
