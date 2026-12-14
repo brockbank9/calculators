@@ -8,3 +8,5 @@ compatibility_date = "2026-10-23"
 [vars]
 OPENAI_MODEL = "gpt-6.1-terra"
 OPENAI_SCENARIO_MODEL = "gpt-6.1-terra"
+OPENAI_TTS_MODEL = "gpt-realtime-2.1-mini"
+OPENAI_TTS_VOICE = "cedar"
