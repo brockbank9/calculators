@@ -1,4 +1,5 @@
 const ALLOWED_ORIGINS = new Set([
+  'https://effective-robot-4q9w4r96j65qc76xp-8090.app.github.dev',
   'https://brockbank9.github.io',
   'http://localhost:8000',
   'http://127.0.0.1:8000',
