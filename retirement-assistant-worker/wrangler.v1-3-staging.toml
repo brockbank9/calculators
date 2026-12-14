@@ -5,3 +5,9 @@ compatibility_date = "2026-10-23"
 # Deploy manually only after configuring OPENAI_API_KEY as a staging secret.
 # wrangler deploy --config wrangler.v1-3-staging.toml
 # Do not change the production worker configuration.
+
+[vars]
+OPENAI_MODEL = "gpt-6.1-terra"
+OPENAI_SCENARIO_MODEL = "gpt-6.1-terra"
+OPENAI_TTS_MODEL = "gpt-realtime-2.1-mini"
+OPENAI_TTS_VOICE = "cedar"
