@@ -107,6 +107,7 @@
 
   async function speak(text) {
     if (muted || !text) return;
+    text = String(text).replace(/\*\*([^*\n]+)\*\*/g, '$1');
     stopVoice(); releaseAudio(); status('Preparing voice…');
     try {
       const response = await fetch(speechEndpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ text, voice:'cedar' }) });
@@ -237,7 +238,19 @@
       const answer = await liveAnswer(question);
       history.push({role:'user',content:question},{role:'assistant',content:answer});
       history = history.slice(-8); lastAnswer = answer;
-      caption(answer); modal.querySelector('#proReplay').disabled = false;
+      const answerElement = modal.querySelector('#proCaption');
+      answerElement.replaceChildren();
+      String(answer).split(/(\*\*[^*\n]+\*\*)/g).forEach(part => {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2, -2);
+          answerElement.append(strong);
+        } else {
+          answerElement.append(document.createTextNode(part));
+        }
+      });
+      answerElement.classList.remove('is-error');
+      modal.querySelector('#proReplay').disabled = false;
       await speak(answer);
     } catch (error) { caption(error.message || 'The AI Professional is temporarily unavailable.', true); status('Unavailable'); }
     finally { busy = false; input.disabled = false; submitButton.disabled = false; input.value = ''; input.focus(); }
