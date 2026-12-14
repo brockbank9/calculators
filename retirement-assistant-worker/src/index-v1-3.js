@@ -167,7 +167,7 @@ async function handleSpeech(request, env, origin, requestId, startedAt) {
 
 async function handleChat(request, env, origin, requestId, startedAt) {
   const event = 'chat';
-  const model = env.OPENAI_MODEL || 'gpt-5-mini';
+  const model = env.OPENAI_MODEL || 'gpt-6.1-terra';
   const limited = await checkRateLimit(request, env, requestId, origin, event, model, startedAt);
   if (limited) return limited;
 
@@ -197,7 +197,7 @@ async function handleChat(request, env, origin, requestId, startedAt) {
     response = await fetch('https://api.openai.com/v1/responses', {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, instructions: SYSTEM_INSTRUCTIONS, input, reasoning: { effort: 'minimal' }, max_output_tokens: 900, store: false })
+      body: JSON.stringify({ model, instructions: SYSTEM_INSTRUCTIONS, input, reasoning: { effort: 'low' }, max_output_tokens: 900, store: false })
     });
   } catch (error) {
     recordEvent(env, { event, outcome: 'openai_unreachable', status: 502, durationMs: Date.now() - startedAt, mode, model });
@@ -228,7 +228,7 @@ async function handleChat(request, env, origin, requestId, startedAt) {
 
 const SCENARIO_FIELDS = ['currentAge','currentIncome','spouseIncome','currentSavings','inflation','retireAge','retireYears','desiredPct','preReturn','postReturn','includeSS','marital'];
 async function handleScenario(request, env, origin, requestId, startedAt) {
-  const model = env.OPENAI_SCENARIO_MODEL || env.OPENAI_MODEL || 'gpt-5-mini';
+  const model = env.OPENAI_SCENARIO_MODEL || env.OPENAI_MODEL || 'gpt-6.1-terra';
   const limited = await checkRateLimit(request,env,requestId,origin,'scenario',model,startedAt);
   if (limited) return limited;
   if (Number(request.headers.get('Content-Length') || 0) > 20000)
@@ -257,7 +257,7 @@ async function handleScenario(request, env, origin, requestId, startedAt) {
       method:'POST',
       headers:{Authorization:`Bearer ${env.OPENAI_API_KEY}`,'Content-Type':'application/json'},
       body:JSON.stringify({
-        model,store:false,max_output_tokens:600,
+        model,store:false,reasoning:{effort:'low'},max_output_tokens:600,
         instructions:'Extract only explicit requested calculator input changes. Do not infer values. Numeric percent fields are fractions (4% = 0.04). Use includeSS Y/N and marital M/S. A request to compare or change assumptions is action compare. General questions are action none with empty changes. If user says from married to single, choose S. If user says with no Social Security, choose N. Never add unspecified fields.',
         input:'Current calculator values: '+JSON.stringify(context)+'\\nUser request: '+question,
         text:{format:{type:'json_schema',name:'retirement_scenario',strict:true,schema}}
